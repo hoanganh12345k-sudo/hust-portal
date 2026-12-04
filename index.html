@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng thông tin Sinh viên - Đại học Bách khoa Hà Nội</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Awesome cho các biểu tượng chuẩn xác -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tải font chữ chuẩn giao diện hành chính/đại học -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background-color: #f4f5f7;
+            color: #222;
+        }
+        /* Thanh cuộn bảng điểm tinh gọn */
+        .hust-table-container::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .hust-table-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .hust-table-container::-webkit-scrollbar-thumb {
+            background: #b5b5b5;
+            border-radius: 4px;
+        }
+        .hust-table-container::-webkit-scrollbar-thumb:hover {
+            background: #8c1515;
+        }
+        /* Viền bảng chuẩn hệ thống quản trị đào tạo HUST */
+        .hust-grid th, .hust-grid td {
+            border-right: 1px solid #d9d9d9;
+            border-bottom: 1px solid #d9d9d9;
+        }
+        .hust-grid th:last-child, .hust-grid td:last-child {
+            border-right: none;
+        }
+        .hust-filter-input {
+            border: 1px solid #c4c4c4;
+            border-radius: 2px;
+            height: 24px;
+            font-size: 12px;
+            padding: 0 6px;
+            width: 100%;
+            background-color: #fff;
+            transition: border-color 0.15s;
+        }
+        .hust-filter-input:focus {
+            outline: none;
+            border-color: #9e0b0f;
+            box-shadow: 0 0 0 1px rgba(158, 11, 15, 0.2);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Thanh Header trên cùng mang phong cách Đại học Bách khoa Hà Nội -->
+    <header class="bg-[#9e0b0f] text-white shadow-md border-b-2 border-[#7a0609]">
+        <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- Logo và Tên trường -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white rounded-md flex items-center justify-center shadow-inner shrink-0">
+                    <!-- Biểu tượng kiến trúc cổng Parabol cách điệu HUST -->
+                    <svg class="w-7 h-7 text-[#9e0b0f]" viewBox="0 0 36 36" fill="currentColor">
+                        <path d="M6 30V16C6 9.37258 11.3726 4 18 4C24.6274 4 30 9.37258 30 16V30H25V16C25 12.134 21.866 9 18 9C14.134 9 11 12.134 11 16V30H6Z"/>
+                        <rect x="15.5" y="13" width="5" height="17" rx="1"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-xs uppercase tracking-wider text-red-100 font-medium">Đại học Bách khoa Hà Nội</div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">CỔNG THÔNG TIN ĐÀO TẠO SINH VIÊN</h1>
+                </div>
+            </div>
+
+            <!-- Khu vực nhập MSSV tra cứu -->
+            <form id="searchForm" class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <div class="relative flex-1 sm:w-60">
+                    <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-gray-500 text-xs">
+                        <i class="fa-solid fa-id-card"></i>
+                    </span>
+                    <input 
+                        type="text" 
+                        id="mssvInput" 
+                        placeholder="Nhập mã số sinh viên..." 
+                        autocomplete="off"
+                        class="w-full pl-8 pr-3 py-1.5 text-sm text-gray-900 bg-white rounded border border-red-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 font-medium"
+                    >
+                </div>
+                <button 
+                    type="submit" 
+                    class="bg-[#700508] hover:bg-[#570305] active:scale-95 text-white text-sm font-medium px-4 py-1.5 rounded border border-red-400/40 transition flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
+                >
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    <span>Tra cứu</span>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Thanh điều hướng phụ -->
+    <nav class="bg-white border-b border-gray-200 text-xs text-gray-600">
+        <div class="max-w-[1440px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-house text-[#9e0b0f]"></i>
+                <span>Trang chủ</span>
+                <i class="fa-solid fa-angle-right text-gray-400 text-[10px]"></i>
+                <span>Kết quả học tập</span>
+                <i class="fa-solid fa-angle-right text-gray-400 text-[10px]"></i>
+                <span class="font-semibold text-[#9e0b0f]">Bảng điểm cá nhân</span>
+            </div>
+            <div id="statusBadge" class="hidden sm:flex items-center gap-1.5 text-gray-500">
+                <i class="fa-regular fa-clock"></i>
+                <span>Hệ thống quản lý đào tạo trực tuyến</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-5">
+
+        <!-- Màn hình chờ khi chưa nhập mã hoặc nhập sai -->
+        <div id="emptyState" class="bg-white rounded-md border border-gray-200 shadow-sm p-8 sm:p-12 text-center max-w-xl mx-auto mt-6">
+            <div class="w-16 h-16 rounded-full bg-red-50 text-[#9e0b0f] flex items-center justify-center mx-auto mb-4 border border-red-100">
+                <i class="fa-solid fa-graduation-cap text-2xl"></i>
+            </div>
+            <h2 class="text-lg font-bold text-gray-800 mb-2">TRA CỨU BẢNG ĐIỂM CÁ NHÂN</h2>
+            <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+                Vui lòng nhập chính xác <strong>Mã số sinh viên (MSSV)</strong> vào ô tìm kiếm phía trên để xem thông tin hồ sơ và kết quả học tập chi tiết.
+            </p>
+            <!-- Hộp thông báo lỗi động -->
+            <div id="errorBox" class="hidden mt-4 p-3 rounded bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+        </div>
+
+        <!-- Khu vực hiển thị kết quả (Ẩn mặc định, hiện khi nhập đúng 202515696) -->
+        <div id="resultContainer" class="hidden animate-fade-in">
+            
+            <!-- Tiêu đề chính giữa giống ảnh mẫu -->
+            <div class="text-center pb-4 mb-5 border-b border-gray-200">
+                <h2 class="text-[#9e0b0f] text-lg sm:text-xl font-bold uppercase tracking-wide inline-flex items-center gap-2">
+                    <i class="fa-solid fa-list-ul text-base"></i>
+                    <span>BẢNG ĐIỂM CÁ NHÂN</span>
+                </h2>
+            </div>
+
+            <!-- Bố cục 2 cột: Cột trái thông tin sinh viên + Ảnh thẻ | Cột phải Bảng điểm -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- CỘT TRÁI: THÔNG TIN SINH VIÊN (Chiếm 3/12 cột trên màn hình lớn) -->
+                <aside class="lg:col-span-3 bg-white border border-gray-300 rounded shadow-sm overflow-hidden">
+                    <!-- Thanh tiêu đề khối thông tin -->
+                    <div class="bg-[#9e0b0f] text-white px-3.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-user-graduate"></i>
+                        <span>Thông tin sinh viên</span>
+                    </div>
+
+                    <div class="p-4 flex flex-col items-center">
+                        <!-- Khung ảnh thẻ 3x4 nền xanh gắn sẵn ảnh -->
+                        <div class="relative mb-4">
+                            <div class="w-36 h-48 rounded border-2 border-gray-300 shadow-sm overflow-hidden bg-[#1a8cd8] flex items-center justify-center relative">
+                                <img 
+                                    id="studentAvatar" 
+                                    src="https://i.postimg.cc/8JqnTnnr/t-i-xu-ng-2.png" 
+                                    alt="Ảnh thẻ sinh viên Phan Văn Hoàng Anh" 
+                                    class="w-full h-full object-cover"
+                                    onerror="handleAvatarFallback(this)"
+                                >
+                                <!-- Ảnh dự phòng nếu mất kết nối mạng -->
+                                <div id="defaultAvatarPlaceholder" class="hidden w-full h-full flex-col items-center justify-end bg-gradient-to-b from-[#2196f3] to-[#1565c0] relative overflow-hidden">
+                                    <div class="w-16 h-16 rounded-full bg-[#f5cbb0] mb-1 z-10 border border-[#e0b094]"></div>
+                                    <div class="w-28 h-16 bg-gray-100 rounded-t-3xl z-10 border-t border-gray-300 flex justify-center">
+                                        <div class="w-6 h-8 bg-gray-900 rounded-b-full"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Danh sách thông tin chi tiết -->
+                        <div class="w-full border-t border-gray-200 pt-3 space-y-2.5 text-sm">
+                            <div class="flex flex-col border-b border-gray-100 pb-2">
+                                <span class="text-[11px] uppercase text-gray-500 font-medium">Mã số sinh viên</span>
+                                <span class="font-bold text-gray-900 font-mono text-base">202515696</span>
+                            </div>
+
+                            <div class="flex flex-col border-b border-gray-100 pb-2">
+                                <span class="text-[11px] uppercase text-gray-500 font-medium">Họ và tên</span>
+                                <span class="font-bold text-[#9e0b0f] text-base">Phan Văn Hoàng Anh</span>
+                            </div>
+
+                            <div class="flex flex-col border-b border-gray-100 pb-2">
+                                <span class="text-[11px] uppercase text-gray-500 font-medium">Lớp / Ngành học</span>
+                                <span class="font-semibold text-gray-800">Kĩ thuật Nhiệt</span>
+                            </div>
+
+                            <div class="flex flex-col border-b border-gray-100 pb-2">
+                                <span class="text-[11px] uppercase text-gray-500 font-medium">Trường / Khoa</span>
+                                <span class="text-gray-700 text-xs font-medium">Trường Cơ khí - ĐHBK Hà Nội</span>
+                            </div>
+
+                            <div class="flex flex-col pt-0.5">
+                                <span class="text-[11px] uppercase text-gray-500 font-medium mb-1">Tình trạng học tập</span>
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        Đang học
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- CỘT PHẢI: BẢNG ĐIỂM SINH VIÊN (Chiếm 9/12 cột trên màn hình lớn) -->
+                <section class="lg:col-span-9 bg-white border border-gray-300 rounded shadow-sm overflow-hidden">
+                    <!-- Thanh tiêu đề xám giống hệt giao diện gốc -->
+                    <div class="bg-[#a6a6a6] text-white text-center py-2 text-sm font-medium tracking-wide border-b border-gray-300">
+                        Bảng điểm sinh viên
+                    </div>
+
+                    <!-- Thanh hướng dẫn nhóm cột giống hệt ảnh mẫu -->
+                    <div class="bg-[#f2f2f2] text-[#777777] text-xs px-3 py-2 border-b border-gray-300 flex flex-wrap items-center justify-between gap-2">
+                        <span>Kéo cột lên đây để nhóm theo cột</span>
+                        <button 
+                            id="resetFiltersBtn" 
+                            type="button" 
+                            class="hidden text-[#9e0b0f] hover:underline font-medium items-center gap-1 cursor-pointer"
+                        >
+                            <i class="fa-solid fa-filter-circle-xmark"></i>
+                            <span>Xóa bộ lọc</span>
+                        </button>
+                    </div>
+
+                    <!-- Bảng dữ liệu có thanh cuộn ngang trên màn hình nhỏ -->
+                    <div class="overflow-x-auto hust-table-container">
+                        <table class="w-full border-collapse text-left hust-grid min-w-[780px]">
+                            <thead>
+                                <!-- Dòng tiêu đề đỏ đô -->
+                                <tr class="bg-[#9e0b0f] text-white text-xs font-bold">
+                                    <th class="py-2.5 px-2.5 w-[95px]">Học kỳ</th>
+                                    <th class="py-2.5 px-2.5 w-[105px]">Mã HP</th>
+                                    <th class="py-2.5 px-2.5 min-w-[230px]">Tên HP</th>
+                                    <th class="py-2.5 px-2.5 w-[70px]">TC</th>
+                                    <th class="py-2.5 px-2.5 w-[95px]">Lớp học</th>
+                                    <th class="py-2.5 px-2.5 w-[90px]">Điểm QT</th>
+                                    <th class="py-2.5 px-2.5 w-[90px]">Điểm thi</th>
+                                    <th class="py-2.5 px-2.5 w-[85px]">Điểm chữ</th>
+                                </tr>
+
+                                <!-- Dòng ô lọc tìm kiếm từng cột giống hệt ảnh mẫu -->
+                                <tr class="bg-[#f5f5f5]">
+                                    <th class="p-1.5 font-normal">
+                                        <div class="flex items-center gap-1">
+                                            <input type="text" data-col="semester" class="hust-filter-input" aria-label="Lọc học kỳ">
+                                            <i class="fa-solid fa-filter text-gray-500 text-[11px] shrink-0"></i>
+                                        </div>
+                                    </th>
+                                    <th class="p-1.5 font-normal">
+                                        <div class="flex items-center gap-1">
+                                            <input type="text" data-col="code" class="hust-filter-input" aria-label="Lọc mã học phần">
+                                            <i class="fa-solid fa-filter text-gray-500 text-[11px] shrink-0"></i>
+                                        </div>
+                                    </th>
+                                    <th class="p-1.5 font-normal">
+                                        <div class="flex items-center gap-1">
+                                            <input type="text" data-col="name" class="hust-filter-input" aria-label="Lọc tên học phần">
+                                            <i class="fa-solid fa-filter text-gray-500 text-[11px] shrink-0"></i>
+                                        </div>
+                                    </th>
+                                    <th class="p-1.5 font-normal">
+                                        <div class="flex items-center gap-1">
+                                            <input type="text" data-col="credits" class="hust-filter-input" aria-label="Lọc tín chỉ">
+                                            <i class="fa-solid fa-filter text-gray-500 text-[11px] shrink-0"></i>
+                                        </div>
+                                    </th>
+                                    <th class="p-1.5 font-normal">
+                                        <div class="flex items-center gap-1">
+                                            <input type="text" data-col="classId" class="hust-filter-input" aria-label="Lọc lớp học">
+                                            <i class="fa-solid fa-filter text-gray-500 text-[11px] shrink-0"></i>
+                                        </div>
+                                    </th>
+                                    <th class="p-1.5 font-normal">
+                                        <div class="flex items-center gap-1">
+                                            <input type="text" data-col="qt" class="hust-filter-input" aria-label="Lọc điểm quá trình">
+                                            <i class="fa-solid fa-filter text-gray-500 text-[11px] shrink-0"></i>
+                                        </div>
+                                    </th>
+                                    <th class="p-1.5 font-normal">
+                                        <div class="flex items-center gap-1">
+                                            <input type="text" data-col="thi" class="hust-filter-input" aria-label="Lọc điểm thi">
+                                            <i class="fa-solid fa-filter text-gray-500 text-[11px] shrink-0"></i>
+                                        </div>
+                                    </th>
+                                    <th class="p-1.5 font-normal">
+                                        <div class="flex items-center gap-1">
+                                            <input type="text" data-col="letter" class="hust-filter-input" aria-label="Lọc điểm chữ">
+                                            <i class="fa-solid fa-filter text-gray-500 text-[11px] shrink-0"></i>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <!-- Thân bảng dữ liệu -->
+                            <tbody id="gradesTableBody" class="text-[13px] text-gray-800 bg-white">
+                                <!-- Các dòng dữ liệu sẽ được render bằng JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Thanh chân bảng hiển thị tổng số học phần -->
+                    <div class="bg-[#f5f5f5] border-t border-gray-300 px-3 py-2 text-xs text-gray-600 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            Hiển thị <span id="visibleCount" class="font-bold text-gray-900">16</span> / <span id="totalCount" class="font-bold text-gray-900">16</span> học phần
+                        </div>
+                        <div class="text-gray-500">
+                            Tổng số tín chỉ tích lũy/đăng ký: <span id="totalCredits" class="font-bold text-[#9e0b0f]">24</span> TC
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 text-center py-3 text-xs text-gray-500 mt-8">
+        Bản quyền thuộc về Đại học Bách khoa Hà Nội (HUST) • Hệ thống Cổng thông tin Sinh viên
+    </footer>
+
+    <script>
+        // Dữ liệu bảng điểm chính xác theo ảnh mẫu cho sinh viên 202515696
+        const STUDENT_DATA = {
+            mssv: "202515696",
+            fullName: "Phan Văn Hoàng Anh",
+            className: "Kĩ thuật Nhiệt",
+            status: "Đang học",
+            grades: [
+                { semester: "20251", code: "EM1170", name: "Pháp luật đại cương", credits: "2", classId: "165487", qt: "8", thi: "8.5", letter: "A" },
+                { semester: "20251", code: "FL1133", name: "Tiếng Anh cơ sở 3", credits: "0", classId: "166066", qt: "7", thi: "5", letter: "C" },
+                { semester: "20251", code: "HE2000", name: "Nhập môn KT Nhiệt lạnh", credits: "2", classId: "165488", qt: "8", thi: "8", letter: "B+" },
+                { semester: "20251", code: "MI1111", name: "Giải tích I", credits: "4", classId: "165482", qt: "6.5", thi: "5.5", letter: "C" },
+                { semester: "20251", code: "MI1141", name: "Đại số", credits: "4", classId: "165485", qt: "5.5", thi: "5.5", letter: "" },
+                { semester: "20251", code: "PE1014", name: "Lý luận TDTT", credits: "0", classId: "757361", qt: "", thi: "6", letter: "C" },
+                { semester: "20252", code: "FL1134", name: "Tiếng Anh cơ sở 4", credits: "0", classId: "167284", qt: "5", thi: "6", letter: "D+" },
+                { semester: "20252", code: "ME2015", name: "Đồ họa kỹ thuật cơ bản", credits: "3", classId: "167079", qt: "5.5", thi: "5.5", letter: "C" },
+                { semester: "20252", code: "MI1121", name: "Giải tích II", credits: "3", classId: "167064", qt: "7.5", thi: "5", letter: "C+" },
+                { semester: "20252", code: "MI1131", name: "Giải tích III", credits: "3", classId: "167067", qt: "7", thi: "8.5", letter: "B" },
+                { semester: "20252", code: "MIL1210", name: "Đường lối quốc phòng và an ninh của Đảng Cộng sản Việt Nam", credits: "0", classId: "167576", qt: "7.5", thi: "5.5", letter: "C" },
+                { semester: "20252", code: "MIL1220", name: "Công tác quốc phòng và an ninh", credits: "0", classId: "167577", qt: "8", thi: "6", letter: "C+" },
+                { semester: "20252", code: "MIL1230", name: "Quân sự chung", credits: "0", classId: "167579", qt: "8.5", thi: "9", letter: "A" },
+                { semester: "20252", code: "MIL1240", name: "Kỹ thuật chiến đấu bộ binh và chiến thuật", credits: "0", classId: "167581", qt: "9", thi: "9", letter: "A" },
+                { semester: "20252", code: "PH1110", name: "Vật lý đại cương I", credits: "3", classId: "167070", qt: "7", thi: "6", letter: "C" },
+                { semester: "20252", code: "SSH1111", name: "Triết học Mác - Lênin", credits: "3", classId: "167075", qt: "9", thi: "6", letter: "B" }
+            ]
+        };
+
+        // Các phần tử DOM chính
+        const searchForm = document.getElementById("searchForm");
+        const mssvInput = document.getElementById("mssvInput");
+        const emptyState = document.getElementById("emptyState");
+        const errorBox = document.getElementById("errorBox");
+        const resultContainer = document.getElementById("resultContainer");
+        const gradesTableBody = document.getElementById("gradesTableBody");
+        const filterInputs = document.querySelectorAll(".hust-filter-input");
+        const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+        const visibleCountEl = document.getElementById("visibleCount");
+        const totalCountEl = document.getElementById("totalCount");
+        const totalCreditsEl = document.getElementById("totalCredits");
+
+        // Hàm chuẩn hóa chuỗi tiếng Việt để tìm kiếm mượt mà
+        function normalizeText(str) {
+            return String(str || "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim();
+        }
+
+        // Hàm hiển thị các dòng bảng điểm
+        function renderGradesTable(rows) {
+            gradesTableBody.innerHTML = "";
+
+            if (rows.length === 0) {
+                gradesTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-6 text-center text-gray-500 text-xs italic">
+                            Không tìm thấy học phần nào khớp với điều kiện lọc.
+                        </td>
+                    </tr>
+                `;
+                visibleCountEl.textContent = "0";
+                totalCreditsEl.textContent = "0";
+                return;
+            }
+
+            let sumCredits = 0;
+
+            rows.forEach((item) => {
+                sumCredits += parseInt(item.credits, 10) || 0;
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-[#fff8f8] transition-colors";
+
+                tr.innerHTML = `
+                    <td class="py-1.5 px-2.5 text-right font-normal text-gray-800">${item.semester}</td>
+                    <td class="py-1.5 px-2.5 text-left font-normal text-gray-800">${item.code}</td>
+                    <td class="py-1.5 px-2.5 text-left font-normal text-gray-900">${item.name}</td>
+                    <td class="py-1.5 px-2.5 text-right font-normal text-gray-800">${item.credits}</td>
+                    <td class="py-1.5 px-2.5 text-right font-normal text-gray-800">${item.classId}</td>
+                    <td class="py-1.5 px-2.5 text-right font-normal text-gray-800">${item.qt}</td>
+                    <td class="py-1.5 px-2.5 text-right font-normal text-gray-800">${item.thi}</td>
+                    <td class="py-1.5 px-2.5 text-left font-medium text-gray-900">${item.letter}</td>
+                `;
+                gradesTableBody.appendChild(tr);
+            });
+
+            visibleCountEl.textContent = rows.length;
+            totalCountEl.textContent = STUDENT_DATA.grades.length;
+            totalCreditsEl.textContent = sumCredits;
+        }
+
+        // Lọc dữ liệu theo từng cột trên thanh tiêu đề bảng
+        function applyColumnFilters() {
+            const activeFilters = {};
+            let hasFilter = false;
+
+            filterInputs.forEach(input => {
+                const val = normalizeText(input.value);
+                if (val) {
+                    activeFilters[input.dataset.col] = val;
+                    hasFilter = true;
+                }
+            });
+
+            if (hasFilter) {
+                resetFiltersBtn.classList.remove("hidden");
+                resetFiltersBtn.classList.add("inline-flex");
+            } else {
+                resetFiltersBtn.classList.add("hidden");
+                resetFiltersBtn.classList.remove("inline-flex");
+            }
+
+            const filtered = STUDENT_DATA.grades.filter(row => {
+                return Object.keys(activeFilters).every(colKey => {
+                    const cellVal = normalizeText(row[colKey]);
+                    return cellVal.includes(activeFilters[colKey]);
+                });
+            });
+
+            renderGradesTable(filtered);
+        }
+
+        // Gắn sự kiện gõ phím cho tất cả ô lọc trên bảng
+        filterInputs.forEach(input => {
+            input.addEventListener("input", applyColumnFilters);
+        });
+
+        // Xóa nhanh toàn bộ bộ lọc cột
+        resetFiltersBtn.addEventListener("click", () => {
+            filterInputs.forEach(input => input.value = "");
+            applyColumnFilters();
+        });
+
+        // Xử lý tra cứu MSSV
+        function handleSearch(code) {
+            const cleanCode = code.trim();
+            errorBox.classList.add("hidden");
+
+            if (cleanCode === STUDENT_DATA.mssv) {
+                emptyState.classList.add("hidden");
+                resultContainer.classList.remove("hidden");
+                renderGradesTable(STUDENT_DATA.grades);
+            } else {
+                resultContainer.classList.add("hidden");
+                emptyState.classList.remove("hidden");
+                errorBox.textContent = cleanCode
+                    ? `Không tìm thấy dữ liệu sinh viên cho mã số "${cleanCode}". Vui lòng kiểm tra lại.`
+                    : "Vui lòng nhập mã số sinh viên trước khi tra cứu.";
+                errorBox.classList.remove("hidden");
+            }
+        }
+
+        searchForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            handleSearch(mssvInput.value);
+        });
+
+        // Dự phòng đường dẫn ảnh thẻ từ Postimages hoặc file nội bộ
+        let avatarFallbackStep = 0;
+        function handleAvatarFallback(imgEl) {
+            const fallbackFiles = [
+                "https://i.postimg.cc/8JqnTnnr/t-i-xu-ng.png",
+                "https://i.postimg.cc/8JqnTnnr/image.png",
+                "https://i.postimg.cc/8JqnTnnr/avatar.png",
+                "tải xuống_2.png",
+                "tải xuống.png",
+                "avatar.png"
+            ];
+            if (avatarFallbackStep < fallbackFiles.length) {
+                imgEl.src = fallbackFiles[avatarFallbackStep];
+                avatarFallbackStep++;
+            } else {
+                imgEl.classList.add("hidden");
+                const placeholderEl = document.getElementById("defaultAvatarPlaceholder");
+                placeholderEl.classList.remove("hidden");
+                placeholderEl.classList.add("flex");
+            }
+        }
+    </script>
+</body>
+</html>
